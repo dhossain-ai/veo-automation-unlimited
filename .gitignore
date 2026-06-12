@@ -1,0 +1,44 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node / build artifacts (if you ever rebuild the extension)
+node_modules/
+dist/
+.pnp
+.pnp.js
+
+# Package manager locks (keep whichever you use, ignore the rest)
+# npm — keep package-lock.json
+# yarn — keep yarn.lock
+# pnpm — keep pnpm-lock.yaml
+
+# Editor / IDE
+.vscode/
+.idea/
+*.suo
+*.user
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Temp / cache
+.cache/
+.parcel-cache/
+.turbo/
+
+# Chrome extension build outputs (if using a build step)
+*.crx
+*.pem
