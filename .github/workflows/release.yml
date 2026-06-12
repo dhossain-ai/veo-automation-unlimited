@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*.*"   # matches v3.2.0.0, v3.3.0.0, etc.
+
+permissions:
+  contents: write   # needed to create the GitHub Release and upload assets
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify manifest version matches tag
+        run: |
+          MANIFEST_VERSION=$(python3 -c "
+          import json, sys
+          with open('veo_unlimited/manifest.json') as f:
+              print(json.load(f)['version'])
+          ")
+          TAG_VERSION="${{ steps.version.outputs.VERSION }}"
+          if [ "$MANIFEST_VERSION" != "$TAG_VERSION" ]; then
+            echo "ERROR: manifest.json version ($MANIFEST_VERSION) does not match tag ($TAG_VERSION)"
+            exit 1
+          fi
+          echo "Version check passed: $MANIFEST_VERSION"
+
+      - name: Zip extension folder
+        run: |
+          cd veo_unlimited
+          zip -r "../veo-automation-unlimited-${{ steps.version.outputs.VERSION }}.zip" . \
+            --exclude "*.DS_Store" \
+            --exclude "__MACOSX/*" \
+            --exclude "*.git*"
+          cd ..
+          echo "Created: veo-automation-unlimited-${{ steps.version.outputs.VERSION }}.zip"
+          ls -lh "veo-automation-unlimited-${{ steps.version.outputs.VERSION }}.zip"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "VEO Automation Unlimited ${{ steps.version.outputs.VERSION }}"
+          body: |
+            ## VEO Automation Unlimited ${{ steps.version.outputs.VERSION }}
+
+            ### Install
+
+            1. Download `veo-automation-unlimited-${{ steps.version.outputs.VERSION }}.zip` below
+            2. Unzip it — you will get a `veo_unlimited/` folder
+            3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**
+            4. Select the `veo_unlimited/` folder
+
+            See [INSTALL.md](https://github.com/${{ github.repository }}/blob/main/INSTALL.md)
+            for the full step-by-step guide including Edge and troubleshooting.
+
+            ### What's changed
+
+            See [CHANGES.md](https://github.com/${{ github.repository }}/blob/main/CHANGES.md)
+            for the list of patches applied to the upstream bundle.
+          files: |
+            veo-automation-unlimited-${{ steps.version.outputs.VERSION }}.zip
+          draft: false
+          prerelease: false
